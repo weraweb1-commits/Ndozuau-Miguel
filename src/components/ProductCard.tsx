@@ -1,6 +1,6 @@
 import React from 'react';
 import { motion } from 'motion/react';
-import { MessageCircle, Star } from 'lucide-react';
+import { MessageCircle, Star, Share2, Check } from 'lucide-react';
 import { Product } from '../types';
 import { WHATSAPP_NUMBER } from '../constants';
 
@@ -12,11 +12,21 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, onClick, whatsapp }: ProductCardProps) {
+  const [copied, setCopied] = React.useState(false);
+
   const handleWhatsApp = (e: React.MouseEvent) => {
     e.stopPropagation();
     const waNumber = whatsapp || WHATSAPP_NUMBER;
     const message = encodeURIComponent(`Olá, gostaria de encomendar a bolsa ${product.name} da JM LUXURY.`);
     window.open(`https://wa.me/${waNumber}?text=${message}`, '_blank');
+  };
+
+  const handleShare = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}/product/${product.id}`;
+    navigator.clipboard.writeText(url);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -42,6 +52,14 @@ export default function ProductCard({ product, onClick, whatsapp }: ProductCardP
           </span>
         )}
       </div>
+
+      <button 
+        onClick={handleShare}
+        className="absolute top-4 right-4 z-10 p-2 bg-luxury-black/80 border border-white/10 text-white hover:text-gold rounded-full transition-all backdrop-blur-sm"
+        title="Copiar Link"
+      >
+        {copied ? <Check size={14} className="text-emerald-500" /> : <Share2 size={14} />}
+      </button>
 
       {/* Image Container */}
       <div className="relative aspect-[4/5] overflow-hidden">

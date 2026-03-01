@@ -27,13 +27,25 @@ db.exec(`
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
     comment TEXT NOT NULL,
-    rating INTEGER NOT NULL
+    rating INTEGER NOT NULL,
+    mediaUrl TEXT,
+    mediaType TEXT,
+    date TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS reviews (
+    id TEXT PRIMARY KEY,
+    productId TEXT NOT NULL,
+    userName TEXT NOT NULL,
+    rating INTEGER NOT NULL,
+    comment TEXT NOT NULL,
+    date TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS messages (
     id TEXT PRIMARY KEY,
     name TEXT NOT NULL,
-    email TEXT NOT NULL,
+    whatsapp TEXT NOT NULL,
     message TEXT NOT NULL,
     date TEXT NOT NULL
   );
@@ -43,6 +55,26 @@ db.exec(`
     value TEXT
   );
 `);
+
+try {
+  db.exec("ALTER TABLE messages RENAME COLUMN email TO whatsapp;");
+} catch (e) {}
+
+// Migrations for testimonials
+try {
+  db.exec("ALTER TABLE testimonials ADD COLUMN mediaUrl TEXT;");
+} catch (e) {}
+try {
+  db.exec("ALTER TABLE testimonials ADD COLUMN mediaType TEXT;");
+} catch (e) {}
+try {
+  db.exec("ALTER TABLE testimonials ADD COLUMN date TEXT;");
+} catch (e) {}
+
+// Migrations for reviews
+try {
+  db.exec("ALTER TABLE reviews ADD COLUMN date TEXT;");
+} catch (e) {}
 
 // Initial data if empty
 const productCount = db.prepare("SELECT COUNT(*) as count FROM products").get() as { count: number };
@@ -101,18 +133,42 @@ if (productCount.count === 0) {
 const testimonialCount = db.prepare("SELECT COUNT(*) as count FROM testimonials").get() as { count: number };
 if (testimonialCount.count === 0) {
   const initialTestimonials = [
-    { id: "1", name: "Ana Paula", comment: "A qualidade da bolsa superou minhas expectativas. O atendimento via WhatsApp foi impecável e a entrega em Luanda foi rápida.", rating: 5 },
-    { id: "2", name: "Carla Mendes", comment: "JM LUXURY é sinônimo de sofisticação. Minha Aura Gold Clutch é o centro das atenções em todos os eventos.", rating: 5 },
-    { id: "3", name: "Isabel Santos", comment: "Peças exclusivas que não encontro em nenhum outro lugar em Angola. Vale cada Kwanza investido.", rating: 5 }
+    { 
+      id: "1", 
+      name: "Ana Paula", 
+      comment: "A qualidade da bolsa superou minhas expectativas. O atendimento via WhatsApp foi impecável e a entrega em Luanda foi rápida.", 
+      rating: 5,
+      mediaUrl: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?auto=format&fit=crop&q=80&w=800",
+      mediaType: "image",
+      date: new Date().toISOString()
+    },
+    { 
+      id: "2", 
+      name: "Carla Mendes", 
+      comment: "JM LUXURY é sinônimo de sofisticação. Minha Aura Gold Clutch é o centro das atenções em todos os eventos.", 
+      rating: 5,
+      mediaUrl: null,
+      mediaType: null,
+      date: new Date().toISOString()
+    },
+    { 
+      id: "3", 
+      name: "Isabel Santos", 
+      comment: "Peças exclusivas que não encontro em nenhum outro lugar em Angola. Vale cada Kwanza investido.", 
+      rating: 5,
+      mediaUrl: "https://images.unsplash.com/photo-1594223274512-ad4803739b7c?auto=format&fit=crop&q=80&w=800",
+      mediaType: "image",
+      date: new Date().toISOString()
+    }
   ];
 
   const insertTestimonial = db.prepare(`
-    INSERT INTO testimonials (id, name, comment, rating)
-    VALUES (?, ?, ?, ?)
+    INSERT INTO testimonials (id, name, comment, rating, mediaUrl, mediaType, date)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
 
   initialTestimonials.forEach(t => {
-    insertTestimonial.run(t.id, t.name, t.comment, t.rating);
+    insertTestimonial.run(t.id, t.name, t.comment, t.rating, t.mediaUrl, t.mediaType, t.date);
   });
 }
 
@@ -169,8 +225,49 @@ async function startServer() {
   });
 
   app.get("/api/testimonials", (req, res) => {
-    const testimonials = db.prepare("SELECT * FROM testimonials").all();
+    const testimonials = db.prepare("SELECT * FROM testimonials ORDER BY date DESC").all();
     res.json(testimonials);
+  });
+
+  app.post("/api/testimonials", (req, res) => {
+    const { id, name, comment, rating, mediaUrl, mediaType } = req.body;
+    const date = new Date().toISOString();
+    db.prepare(`
+      INSERT OR REPLACE INTO testimonials (id, name, comment, rating, mediaUrl, mediaType, date)
+      VALUES (?, ?, ?, ?, ?, ?, ?)
+    `).run(id, name, comment, rating, mediaUrl, mediaType, date);
+    res.json({ success: true });
+  });
+
+  app.delete("/api/testimonials/:id", (req, res) => {
+    db.prepare("DELETE FROM testimonials WHERE id = ?").run(req.params.id);
+    res.json({ success: true });
+  });
+
+  app.get("/api/reviews", (req, res) => {
+    const reviews = db.prepare("SELECT * FROM reviews ORDER BY date DESC").all();
+    res.json(reviews);
+  });
+
+  app.get("/api/reviews/:productId", (req, res) => {
+    const reviews = db.prepare("SELECT * FROM reviews WHERE productId = ? ORDER BY date DESC").all(req.params.productId);
+    res.json(reviews);
+  });
+
+  app.post("/api/reviews", (req, res) => {
+    const { productId, userName, rating, comment } = req.body;
+    const id = Math.random().toString(36).substring(2, 9);
+    const date = new Date().toISOString();
+    db.prepare(`
+      INSERT INTO reviews (id, productId, userName, rating, comment, date)
+      VALUES (?, ?, ?, ?, ?, ?)
+    `).run(id, productId, userName, rating, comment, date);
+    res.json({ success: true });
+  });
+
+  app.delete("/api/reviews/:id", (req, res) => {
+    db.prepare("DELETE FROM reviews WHERE id = ?").run(req.params.id);
+    res.json({ success: true });
   });
 
   app.get("/api/messages", (req, res) => {
@@ -179,13 +276,13 @@ async function startServer() {
   });
 
   app.post("/api/messages", (req, res) => {
-    const { name, email, message } = req.body;
+    const { name, whatsapp, message } = req.body;
     const id = Math.random().toString(36).substring(2, 9);
     const date = new Date().toISOString();
     db.prepare(`
-      INSERT INTO messages (id, name, email, message, date)
+      INSERT INTO messages (id, name, whatsapp, message, date)
       VALUES (?, ?, ?, ?, ?)
-    `).run(id, name, email, message, date);
+    `).run(id, name, whatsapp, message, date);
     res.json({ success: true });
   });
 

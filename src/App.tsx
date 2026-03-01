@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
+import { LayoutDashboard as AdminIcon, Lock } from 'lucide-react';
 import Navbar from './components/Navbar';
 import Hero from './components/Hero';
 import ProductCard from './components/ProductCard';
@@ -9,15 +10,31 @@ import Testimonials from './components/Testimonials';
 import Contact from './components/Contact';
 import Footer from './components/Footer';
 import Admin from './components/Admin';
+import LoginModal from './components/LoginModal';
 import { Product, Settings } from './types';
 
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const isAdmin = localStorage.getItem('jmluxury_admin') === 'true';
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+}
+
 function Store() {
+  const navigate = useNavigate();
+  const { productId } = useParams();
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [products, setProducts] = useState<Product[]>([]);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
+    if (localStorage.getItem('jmluxury_admin') === 'true') {
+      setIsAdmin(true);
+    }
     const fetchData = async () => {
       try {
         const [prodRes, setRes] = await Promise.all([
@@ -30,6 +47,14 @@ function Store() {
         ]);
         setProducts(prodData);
         setSettings(setData);
+
+        // Handle direct product link
+        if (productId) {
+          const product = prodData.find((p: Product) => p.id === productId);
+          if (product) {
+            setSelectedProduct(product);
+          }
+        }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -52,7 +77,10 @@ function Store() {
 
   return (
     <div className="min-h-screen bg-luxury-black">
-      <Navbar settings={settings} />
+      <Navbar 
+        settings={settings} 
+        onAdminClick={() => setIsLoginModalOpen(true)} 
+      />
       
       <main>
         <Hero settings={settings} />
@@ -162,12 +190,28 @@ function Store() {
         <Contact />
       </main>
 
-      <Footer settings={settings} />
+      <Footer 
+        settings={settings} 
+        onAdminClick={() => setIsLoginModalOpen(true)} 
+      />
+
+      <LoginModal 
+        isOpen={isLoginModalOpen} 
+        onClose={() => setIsLoginModalOpen(false)} 
+        onLogin={() => {
+          setIsAdmin(true);
+          localStorage.setItem('jmluxury_admin', 'true');
+          navigate('/admin');
+        }} 
+      />
 
       <ProductDetail 
         product={selectedProduct} 
         settings={settings}
-        onClose={() => setSelectedProduct(null)} 
+        onClose={() => {
+          setSelectedProduct(null);
+          if (productId) navigate('/', { replace: true });
+        }} 
       />
     </div>
   );
@@ -178,7 +222,15 @@ export default function App() {
     <Router>
       <Routes>
         <Route path="/" element={<Store />} />
-        <Route path="/admin" element={<Admin />} />
+        <Route path="/product/:productId" element={<Store />} />
+        <Route 
+          path="/admin" 
+          element={
+            <ProtectedRoute>
+              <Admin />
+            </ProtectedRoute>
+          } 
+        />
         <Route path="*" element={<Navigate to="/" />} />
       </Routes>
     </Router>

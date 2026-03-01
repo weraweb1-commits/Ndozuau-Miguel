@@ -1,13 +1,14 @@
 import React from 'react';
-import { Instagram, MessageCircle, MapPin, Mail, Phone, ArrowUp } from 'lucide-react';
+import { Instagram, MessageCircle, MapPin, Mail, Phone, ArrowUp, Lock } from 'lucide-react';
 import { BRAND_NAME, INSTAGRAM_HANDLE, WHATSAPP_NUMBER } from '../constants';
 import { Settings } from '../types';
 
 interface FooterProps {
   settings: Settings | null;
+  onAdminClick: () => void;
 }
 
-export default function Footer({ settings }: FooterProps) {
+export default function Footer({ settings, onAdminClick }: FooterProps) {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -75,12 +76,20 @@ export default function Footer({ settings }: FooterProps) {
             © {new Date().getFullYear()} {BRAND_NAME}. Todos os direitos reservados.
           </p>
           
-          <button 
-            onClick={scrollToTop}
-            className="group flex items-center gap-2 text-gold text-[10px] uppercase tracking-widest font-bold"
-          >
-            Voltar ao topo <ArrowUp className="w-4 h-4 group-hover:-translate-y-1 transition-transform" />
-          </button>
+          <div className="flex items-center gap-8">
+            <button 
+              onClick={onAdminClick}
+              className="text-zinc-700 hover:text-gold text-[10px] uppercase tracking-widest transition-colors flex items-center gap-2"
+            >
+              <Lock size={10} /> Área Restrita
+            </button>
+            <button 
+              onClick={scrollToTop}
+              className="group flex items-center gap-2 text-gold text-[10px] uppercase tracking-widest font-bold"
+            >
+              Voltar ao topo <ArrowUp className="w-4 h-4 group-hover:-translate-y-1 transition-transform" />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

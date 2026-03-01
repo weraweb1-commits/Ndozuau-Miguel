@@ -1,14 +1,15 @@
 import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
-import { Menu, X, ShoppingBag } from 'lucide-react';
+import { Menu, X, ShoppingBag, Lock } from 'lucide-react';
 import { BRAND_NAME } from '../constants';
 import { Settings } from '../types';
 
 interface NavbarProps {
   settings: Settings | null;
+  onAdminClick: () => void;
 }
 
-export default function Navbar({ settings }: NavbarProps) {
+export default function Navbar({ settings, onAdminClick }: NavbarProps) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -65,6 +66,13 @@ export default function Navbar({ settings }: NavbarProps) {
               {link.name}
             </motion.a>
           ))}
+          <button 
+            onClick={onAdminClick}
+            className="text-zinc-700 hover:text-gold transition-colors"
+            title="Área Restrita"
+          >
+            <Lock size={14} />
+          </button>
         </div>
 
         {/* Mobile Toggle */}

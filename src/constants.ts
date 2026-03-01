@@ -76,18 +76,21 @@ export const TESTIMONIALS: Testimonial[] = [
     id: "1",
     name: "Ana Paula",
     comment: "A qualidade da bolsa superou minhas expectativas. O atendimento via WhatsApp foi impecável e a entrega em Luanda foi rápida.",
-    rating: 5
+    rating: 5,
+    date: "2024-01-15T10:00:00Z"
   },
   {
     id: "2",
     name: "Carla Mendes",
     comment: "JM LUXURY é sinônimo de sofisticação. Minha Aura Gold Clutch é o centro das atenções em todos os eventos.",
-    rating: 5
+    rating: 5,
+    date: "2024-02-01T14:30:00Z"
   },
   {
     id: "3",
     name: "Isabel Santos",
     comment: "Peças exclusivas que não encontro em nenhum outro lugar em Angola. Vale cada Kwanza investido.",
-    rating: 5
+    rating: 5,
+    date: "2024-02-10T09:15:00Z"
   }
 ];

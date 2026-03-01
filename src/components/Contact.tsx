@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { Send, MessageSquare, User, Mail } from 'lucide-react';
+import { Send, MessageSquare, User, Phone } from 'lucide-react';
 
 export default function Contact() {
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', whatsapp: '', message: '' });
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -19,13 +19,13 @@ export default function Contact() {
         // Fetch settings to get the WhatsApp number
         const setRes = await fetch('/api/settings');
         const settings = await setRes.json();
-        const whatsapp = settings.whatsapp || '244900000000';
+        const whatsappAdmin = settings.whatsapp || '244900000000';
         
-        const waMessage = encodeURIComponent(`Nova mensagem de ${formData.name} (${formData.email}):\n\n${formData.message}`);
-        window.open(`https://wa.me/${whatsapp}?text=${waMessage}`, '_blank');
+        const waMessage = encodeURIComponent(`Olá JM LUXURY! ✨\n\nNova mensagem de contato:\n👤 *Nome:* ${formData.name}\n📱 *WhatsApp:* ${formData.whatsapp}\n\n💬 *Mensagem:* ${formData.message}`);
+        window.open(`https://wa.me/${whatsappAdmin}?text=${waMessage}`, '_blank');
 
         setStatus('success');
-        setFormData({ name: '', email: '', message: '' });
+        setFormData({ name: '', whatsapp: '', message: '' });
         setTimeout(() => setStatus('idle'), 5000);
       } else {
         setStatus('error');
@@ -81,16 +81,16 @@ export default function Contact() {
                 </div>
               </div>
               <div className="space-y-2">
-                <label className="text-[10px] uppercase tracking-widest text-gold/60 ml-1">E-mail</label>
+                <label className="text-[10px] uppercase tracking-widest text-gold/60 ml-1">WhatsApp</label>
                 <div className="relative">
-                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold/40" />
+                  <Phone className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-gold/40" />
                   <input
                     required
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    type="tel"
+                    value={formData.whatsapp}
+                    onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
                     className="w-full bg-luxury-black border border-white/10 rounded-xl py-4 pl-12 pr-4 text-white focus:border-gold/50 outline-none transition-all"
-                    placeholder="seu@email.com"
+                    placeholder="Ex: 244900000000"
                   />
                 </div>
               </div>

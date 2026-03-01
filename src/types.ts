@@ -15,12 +15,24 @@ export interface Testimonial {
   name: string;
   comment: string;
   rating: number;
+  mediaUrl?: string;
+  mediaType?: 'image' | 'video';
+  date: string;
+}
+
+export interface Review {
+  id: string;
+  productId: string;
+  userName: string;
+  rating: number;
+  comment: string;
+  date: string;
 }
 
 export interface Message {
   id: string;
   name: string;
-  email: string;
+  whatsapp: string;
   message: string;
   date: string;
 }
